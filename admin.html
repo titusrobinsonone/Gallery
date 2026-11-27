@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Upload</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2306080f'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%239ad8ff'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#06080f;--day:#9ad8ff;--tung:#ffb978;--text:#eef2f8;--mute:#9aa6b8;--bad:#ff9a9a;--edge:rgba(255,255,255,.14);
+  --font:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--text);font-family:var(--font)}
+body{margin:0;min-height:100vh;padding:clamp(20px,5vw,56px) 16px 80px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--day)}
+:focus-visible{outline:2px solid var(--day);outline-offset:2px}
+.light{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60vmax 45vmax at 8% -10%,rgba(154,216,255,.20),transparent 62%),
+  radial-gradient(55vmax 45vmax at 100% 105%,rgba(255,185,120,.15),transparent 60%)}
+.wrap{max-width:820px;margin:0 auto;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+h1{margin:0;font-weight:300;font-size:clamp(2rem,6vw,3.2rem);letter-spacing:-.03em}
+h2{margin:0 0 4px;font-weight:500;font-size:1.1rem}
+p{margin:0;color:var(--mute);line-height:1.55;font-size:.95rem}
+.glass{background:linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 24px 60px -24px rgba(0,0,0,.8);border-radius:22px;padding:22px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.fields .wide{grid-column:1/-1}
+label{display:grid;gap:6px;font-size:.85rem;color:var(--mute)}
+input[type=text],input[type=password]{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.3);color:var(--text);width:100%}
+.btn{height:44px;padding:0 20px;border-radius:999px;background:var(--text);color:#06080f;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.quiet{background:rgba(255,255,255,.1);color:var(--text);font-weight:500}
+.btn.danger{background:rgba(255,120,120,.16);color:var(--bad);font-weight:500}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.msg{font-size:.9rem;color:var(--mute)}
+.msg.bad{color:var(--bad)}
+.msg.good{color:var(--day)}
+ol{margin:12px 0 0;padding-left:1.2em;color:var(--mute);line-height:1.6;font-size:.92rem}
+code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.88em}
+
+.drop{margin-top:16px;border:1.5px dashed rgba(255,255,255,.28);border-radius:18px;padding:34px 20px;text-align:center;transition:background .15s,border-color .15s;cursor:pointer;display:block;color:var(--text);font-size:1rem}
+.drop small{display:block;color:var(--mute);margin-top:6px;font-size:.85rem}
+.drop.over{background:rgba(154,216,255,.1);border-color:var(--day)}
+.queue{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;color:var(--text)}
+.queue li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:.9rem;position:relative;overflow:hidden}
+.queue li b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue li span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.queue li.failed span{color:var(--bad);white-space:normal;text-align:right}
+.queue li.done span{color:var(--day)}
+.queue li i{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--day),var(--tung));width:0;transition:width .2s}
+
+.meter{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--day),var(--tung))}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:16px}
+.lib label{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.3);cursor:pointer;display:block}
+.lib img{width:100%;height:100%;object-fit:cover;display:block}
+.lib .nm{position:absolute;inset:auto 0 0 0;padding:14px 6px 5px;font-size:.68rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib input{position:absolute;top:7px;left:7px;width:18px;height:18px;accent-color:var(--day);z-index:1}
+.lib label:has(input:checked){outline:2px solid var(--day);outline-offset:-2px}
+.lib label:has(input:checked) img{filter:brightness(.6)}
+@media (max-width:560px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="light" aria-hidden="true"></div>
+<div class="wrap">
+  <header><h1>Upload</h1><a href="./">View gallery</a></header>
+
+  <!-- connect -->
+  <section class="glass" id="connect" hidden>
+    <h2>Connect to your GitHub repository</h2>
+    <p>Uploads go straight from this browser into your repository. You need an access token once; it is kept only in this browser.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new token page</a>.</li>
+      <li>Under Repository access choose <b>Only select repositories</b> and pick this site's repository.</li>
+      <li>Under Permissions set <b>Contents</b> to <b>Read and write</b>, then generate and paste the token below.</li>
+    </ol>
+    <form class="fields" id="form">
+      <label>GitHub username<input type="text" id="owner" autocomplete="off" required></label>
+      <label>Repository name<input type="text" id="repo" autocomplete="off" required></label>
+      <label class="wide">Access token<input type="password" id="token" autocomplete="off" placeholder="github_pat_…" required></label>
+      <div class="actions wide"><button class="btn" id="connectBtn">Connect</button><span class="msg" id="connectMsg"></span></div>
+    </form>
+  </section>
+
+  <!-- upload -->
+  <section class="glass" id="upload" hidden>
+    <h2>Add photos and videos</h2>
+    <p>Files are stored exactly as they are. Nothing is resized or re-compressed; only a small preview is made for the grid.</p>
+    <label class="drop" id="drop">
+      Drop files here, or choose files
+      <small>Up to 100 MB per file, the most GitHub accepts</small>
+      <input type="file" id="pick" multiple accept="image/*,video/*,.heic,.heif,.dng,.raw,.cr2,.cr3,.nef,.arw" hidden>
+    </label>
+    <ul class="queue" id="queue"></ul>
+    <div class="actions">
+      <button class="btn" id="goBtn" disabled>Upload</button>
+      <button class="btn quiet" id="clearBtn" hidden>Clear list</button>
+      <span class="msg" id="upMsg"></span>
+    </div>
+  </section>
+
+  <!-- library -->
+  <section class="glass" id="library" hidden>
+    <h2>Your gallery</h2>
+    <p id="libInfo"></p>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="fields">
+      <label>Gallery title<input type="text" id="title" maxlength="80"></label>
+      <label>Short note under the title<input type="text" id="note" maxlength="200"></label>
+    </div>
+    <div class="actions"><button class="btn quiet" id="saveBtn">Save title</button><span class="msg" id="saveMsg"></span></div>
+    <div class="lib" id="lib"></div>
+    <div class="actions">
+      <button class="btn danger" id="delBtn" disabled>Delete selected</button>
+      <span class="msg" id="delMsg"></span>
+    </div>
+  </section>
+
+  <section class="glass" id="account" hidden>
+    <div class="actions" style="margin:0;justify-content:space-between">
+      <span class="msg" id="who"></span>
+      <button class="btn quiet" id="outBtn">Disconnect this browser</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const API = 'https://api.github.com', LS = 'gallery-admin', MAX = 100*1024*1024, BATCH = 25;
+const fmt = b => b >= 1e9 ? (b/1e9).toFixed(2)+' GB' : b >= 1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(b/1e3))+' KB';
+const VIDEO = /\.(mp4|mov|m4v|webm|mkv|avi)$/i, IMAGE = /\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|dng|raw|cr2|cr3|nef|arw)$/i;
+const blank = () => ({title:'Gallery', note:'', items:[]});
+let cfg = null, manifest = blank(), queue = [], busy = false;
+try { cfg = JSON.parse(localStorage.getItem(LS)); } catch {}
+
+function say(id, text, kind) { const n = $(id); n.textContent = text || ''; n.className = 'msg' + (kind ? ' '+kind : ''); }
+
+/* ---------- GitHub ---------- */
+const repo = () => '/repos/' + cfg.owner + '/' + cfg.repo;
+const headers = raw => ({Authorization: 'Bearer ' + cfg.token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'});
+async function gh(path, {method='GET', body, raw} = {}) {
+  const r = await fetch(API + path, {method, cache:'no-store', headers: {...headers(raw), ...(body ? {'Content-Type':'application/json'} : {})}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) {
+    let m = r.statusText; try { m = (await r.json()).message || m; } catch {}
+    if (r.status === 401) m = 'GitHub did not accept the token. It may have expired.';
+    if (r.status === 403 && /resource not accessible/i.test(m)) m = 'The token cannot write to this repository. Set Contents to Read and write.';
+    const e = new Error(m); e.status = r.status; throw e;
+  }
+  return raw ? r.text() : r.json();
+}
+async function readManifest() {
+  try {
+    const m = JSON.parse(await gh(repo() + '/contents/media/manifest.json?ref=' + encodeURIComponent(cfg.branch), {raw:true}));
+    m.items = m.items || []; return m;
+  } catch (e) { if (e.status === 404) return blank(); throw e; }
+}
+function postBlob(b64, onProgress) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', API + repo() + '/git/blobs');
+    const h = headers(); for (const k in h) x.setRequestHeader(k, h[k]);
+    x.setRequestHeader('Content-Type', 'application/json');
+    if (onProgress) x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => { if (x.status === 201) return res(JSON.parse(x.responseText).sha); let m = 'GitHub refused the file (' + x.status + ')'; try { m = JSON.parse(x.responseText).message || m; } catch {} rej(new Error(m)); };
+    x.onerror = () => rej(new Error('Connection dropped during upload'));
+    x.send('{"encoding":"base64","content":"' + b64 + '"}');
+  });
+}
+async function retry(fn, n = 3) { for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 1500 * i)); } } }
+/* one commit: changed files + the new manifest */
+async function commit(tree, message, next) {
+  const ref = await gh(repo() + '/git/ref/heads/' + cfg.branch);
+  const base = await gh(repo() + '/git/commits/' + ref.object.sha);
+  const t = await gh(repo() + '/git/trees', {method:'POST', body: {base_tree: base.tree.sha, tree: [...tree, {path:'.nojekyll', mode:'100644', type:'blob', content:''}, {path:'media/manifest.json', mode:'100644', type:'blob', content: JSON.stringify(next, null, 1) + '\n'}]}});
+  const c = await gh(repo() + '/git/commits', {method:'POST', body: {message, tree: t.sha, parents: [ref.object.sha]}});
+  await gh(repo() + '/git/refs/heads/' + cfg.branch, {method:'PATCH', body: {sha: c.sha}});
+}
+
+/* ---------- connect ---------- */
+function guess() {
+  const h = location.hostname, p = location.pathname.split('/').filter(Boolean);
+  if (!h.endsWith('.github.io')) return {};
+  return {owner: h.split('.')[0], repo: p.length && !/\.html$/.test(p[0]) ? p[0] : h};
+}
+async function start() {
+  for (const id of ['#connect','#upload','#library','#account']) $(id).hidden = true;
+  if (!cfg) {
+    const g = guess(); $('#owner').value = g.owner || ''; $('#repo').value = g.repo || '';
+    $('#connect').hidden = false; return;
+  }
+  $('#upload').hidden = $('#library').hidden = $('#account').hidden = false;
+  $('#who').textContent = 'Connected to ' + cfg.owner + '/' + cfg.repo;
+  try { manifest = await readManifest(); drawLibrary(); }
+  catch (e) { say('#upMsg', e.message, 'bad'); }
+}
+$('#form').onsubmit = async e => {
+  e.preventDefault();
+  const b = $('#connectBtn'); b.disabled = true; say('#connectMsg', 'Checking…');
+  cfg = {owner: $('#owner').value.trim(), repo: $('#repo').value.trim(), token: $('#token').value.trim()};
+  try {
+    const r = await gh(repo());
+    cfg.branch = r.default_branch;
+    localStorage.setItem(LS, JSON.stringify(cfg));
+    $('#token').value = ''; say('#connectMsg', '');
+    start();
+  } catch (err) {
+    say('#connectMsg', err.status === 404 ? 'Repository not found, or the token has no access to it.' : err.message, 'bad');
+    cfg = null;
+  }
+  b.disabled = false;
+};
+$('#outBtn').onclick = () => { localStorage.removeItem(LS); cfg = null; queue = []; drawQueue(); start(); };
+
+/* ---------- previews ---------- */
+const toBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/jpeg', .82));
+function shrink(src, w, h) {
+  const k = Math.min(1, 800 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w*k)); c.height = Math.max(1, Math.round(h*k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return toBlob(c);
+}
+async function preview(file, kind) {
+  try {
+    if (kind === 'image') {
+      let bmp; try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); } catch { bmp = await createImageBitmap(file); }
+      const out = {w: bmp.width, h: bmp.height, thumb: await shrink(bmp, bmp.width, bmp.height)};
+      bmp.close && bmp.close(); return out;
+    }
+    return await new Promise(res => {
+      const v = document.createElement('video'), url = URL.createObjectURL(file);
+      const end = out => { clearTimeout(timer); URL.revokeObjectURL(url); res(out); };
+      const timer = setTimeout(() => end({w: v.videoWidth||0, h: v.videoHeight||0, dur: v.duration||0, thumb: null}), 12000);
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+      v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration||0) / 3); };
+      v.onseeked = async () => end({w: v.videoWidth, h: v.videoHeight, dur: Math.round(v.duration||0), thumb: await shrink(v, v.videoWidth, v.videoHeight).catch(() => null)});
+      v.onerror = () => end({w:0, h:0, dur:0, thumb:null});
+    });
+  } catch { return {w:0, h:0, thumb:null}; }   // formats the browser cannot draw (some HEIC, RAW) still upload fine
+}
+const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => rej(new Error('Could not read the file')); f.readAsDataURL(blob); });
+function safeName(name, taken) {
+  let base = name.normalize('NFKD').replace(/[^\w.\-]+/g, '-').replace(/^[-._]+|-+$/g, '') || 'file';
+  let n = base, k = 1;
+  while (taken.has(n.toLowerCase())) n = base.replace(/(\.[^.]*)?$/, '-' + (++k) + '$1');
+  taken.add(n.toLowerCase()); return n;
+}
+
+/* ---------- queue ---------- */
+function add(files) {
+  for (const file of files) {
+    const kind = file.type.startsWith('video/') || VIDEO.test(file.name) ? 'video' : file.type.startsWith('image/') || IMAGE.test(file.name) ? 'image' : null;
+    const q = {file, kind, state:'waiting', note:'', p:0};
+    if (!kind) { q.state = 'failed'; q.note = 'Not a photo or video'; q.dead = true; }
+    else if (file.size > MAX) { q.state = 'failed'; q.note = 'Over 100 MB, GitHub will not take it'; q.dead = true; }
+    queue.push(q);
+  }
+  drawQueue();
+}
+function drawQueue() {
+  const ul = $('#queue'); ul.replaceChildren();
+  for (const q of queue) {
+    const li = document.createElement('li'); li.className = q.state;
+    const b = document.createElement('b'); b.textContent = q.file.name;
+    const s = document.createElement('span');
+    s.textContent = {waiting: fmt(q.file.size), preparing:'Making preview…', uploading:'Uploading ' + Math.round(q.p*100) + '%', publishing:'Uploaded, publishing…', done:'Published', failed: q.note}[q.state];
+    const i = document.createElement('i'); i.style.width = (q.state === 'uploading' ? q.p*100 : q.state === 'publishing' || q.state === 'done' ? 100 : 0) + '%';
+    li.append(b, s, i); ul.append(li); q.li = li;
+  }
+  const ready = queue.filter(q => !q.dead && (q.state === 'waiting' || q.state === 'failed'));
+  $('#goBtn').disabled = busy || !ready.length;
+  $('#goBtn').textContent = ready.length ? 'Upload ' + ready.length + (ready.length === 1 ? ' file' : ' files') : 'Upload';
+  $('#clearBtn').hidden = busy || !queue.length;
+}
+function set(q, state, v) { q.state = state; if (state === 'uploading') q.p = v || 0; if (state === 'failed') q.note = v; drawQueue(); }
+const drop = $('#drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => add(e.dataTransfer.files));
+$('#pick').onchange = e => { add(e.target.files); e.target.value = ''; };
+$('#clearBtn').onclick = () => { queue = []; drawQueue(); say('#upMsg', ''); };
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+$('#goBtn').onclick = async () => {
+  busy = true; say('#upMsg', 'Keep this tab open until everything says Published.');
+  const todo = queue.filter(q => !q.dead && (q.state === 'waiting' || q.state === 'failed'));
+  let published = 0, tree = [], batch = [];
+  const flush = async () => {
+    if (!batch.length) return;
+    try {
+      const next = await readManifest();
+      next.items.push(...batch.map(b => b.item));
+      await retry(() => commit(tree, 'Add ' + batch.length + (batch.length === 1 ? ' file' : ' files'), next));
+      manifest = next; published += batch.length; batch.forEach(b => set(b.q, 'done'));
+    } catch (e) { batch.forEach(b => set(b.q, 'failed', e.message)); }
+    tree = []; batch = [];
+  };
+  try {
+    const taken = new Set((await readManifest()).items.map(i => i.file.toLowerCase()));
+    for (const q of todo) {
+      try {
+        set(q, 'preparing');
+        const file = safeName(q.file.name, taken), meta = await preview(q.file, q.kind);
+        set(q, 'uploading', 0);
+        let data = await toB64(q.file);                       // the original bytes, untouched
+        const sha = await retry(() => postBlob(data, p => set(q, 'uploading', p)));
+        data = null;
+        const item = {id: file, name: q.file.name, file, src: 'media/full/' + file, thumb: null, type: q.kind, size: q.file.size, w: meta.w, h: meta.h, added: new Date().toISOString()};
+        if (meta.dur) item.dur = meta.dur;
+        tree.push({path: item.src, mode:'100644', type:'blob', sha});
+        if (meta.thumb) {
+          const t = await toB64(meta.thumb), tsha = await retry(() => postBlob(t));
+          item.thumb = 'media/thumbs/' + file + '.jpg';
+          tree.push({path: item.thumb, mode:'100644', type:'blob', sha: tsha});
+        }
+        batch.push({q, item}); set(q, 'publishing');
+        if (batch.length >= BATCH) await flush();
+      } catch (e) { set(q, 'failed', e.message); }
+    }
+    await flush();
+    const failed = todo.length - published;
+    say('#upMsg', published ? 'Published ' + published + (published === 1 ? ' file' : ' files') + '. They appear on the site in about a minute.' + (failed ? ' ' + failed + ' failed; press Upload to retry.' : '') : 'Nothing was published. Press Upload to retry.', failed ? 'bad' : 'good');
+  } catch (e) { say('#upMsg', e.message, 'bad'); }
+  busy = false; drawQueue(); drawLibrary();
+};
+
+/* ---------- library ---------- */
+function drawLibrary() {
+  const items = manifest.items, bytes = items.reduce((a,i) => a + (i.size||0), 0);
+  $('#libInfo').textContent = items.length + (items.length === 1 ? ' file' : ' files') + ', ' + fmt(bytes) + ' of the 1 GB GitHub allows for a site.';
+  $('#meter').style.width = Math.min(100, bytes / 1e9 * 100) + '%';
+  $('#title').value = manifest.title || ''; $('#note').value = manifest.note || '';
+  const lib = $('#lib'); lib.replaceChildren();
+  for (const it of items.slice().reverse()) {
+    const l = document.createElement('label');
+    const c = document.createElement('input'); c.type = 'checkbox'; c.value = it.id;
+    l.append(c);
+    if (it.thumb) { const img = new Image(); img.loading = 'lazy'; img.alt = ''; img.src = it.thumb; img.onerror = () => img.remove(); l.append(img); }
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = it.name; l.append(n);
+    lib.append(l);
+  }
+  $('#delBtn').disabled = true;
+}
+$('#lib').addEventListener('change', () => {
+  const n = document.querySelectorAll('#lib input:checked').length;
+  $('#delBtn').disabled = !n; $('#delBtn').textContent = n ? 'Delete ' + n + ' selected' : 'Delete selected'; say('#delMsg', '');
+  $('#delBtn').dataset.armed = '';
+});
+$('#delBtn').onclick = async () => {
+  const b = $('#delBtn'), ids = new Set([...document.querySelectorAll('#lib input:checked')].map(c => c.value));
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Press again to delete ' + ids.size + ' for good'; return; }
+  b.dataset.armed = ''; b.disabled = true; say('#delMsg', 'Deleting…');
+  try {
+    const next = await readManifest(), tree = [];
+    for (const it of next.items) if (ids.has(it.id)) { tree.push({path: it.src, mode:'100644', type:'blob', sha:null}); if (it.thumb) tree.push({path: it.thumb, mode:'100644', type:'blob', sha:null}); }
+    next.items = next.items.filter(i => !ids.has(i.id));
+    await commit(tree, 'Delete ' + ids.size + (ids.size === 1 ? ' file' : ' files'), next);
+    manifest = next; drawLibrary(); say('#delMsg', 'Deleted. The site updates in about a minute.', 'good');
+  } catch (e) { say('#delMsg', e.message, 'bad'); b.disabled = false; }
+};
+$('#saveBtn').onclick = async () => {
+  say('#saveMsg', 'Saving…');
+  try {
+    const next = await readManifest();
+    next.title = $('#title').value.trim() || 'Gallery'; next.note = $('#note').value.trim();
+    await commit([], 'Update gallery title', next);
+    manifest = next; say('#saveMsg', 'Saved. The site updates in about a minute.', 'good');
+  } catch (e) { say('#saveMsg', e.message, 'bad'); }
+};
+
+start();
+</script>
+</body>
+</html>

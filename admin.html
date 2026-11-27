@@ -135,6 +135,7 @@ const $ = s => document.querySelector(s);
 const API = 'https://api.github.com', LS = 'gallery-admin', MAX = 100*1024*1024, BATCH = 25;
 const fmt = b => b >= 1e9 ? (b/1e9).toFixed(2)+' GB' : b >= 1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(b/1e3))+' KB';
 const VIDEO = /\.(mp4|mov|m4v|webm|mkv|avi)$/i, IMAGE = /\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|dng|raw|cr2|cr3|nef|arw)$/i;
+const PERM = 'Your token is not allowed to write to this repository. Edit the token on GitHub: make sure this repository is selected, and under Permissions set Contents to Read and write. Then upload again.';
 const blank = () => ({title:'Gallery', note:'', items:[]});
 let cfg = null, manifest = blank(), queue = [], busy = false;
 try { cfg = JSON.parse(localStorage.getItem(LS)); } catch {}
@@ -149,7 +150,7 @@ async function gh(path, {method='GET', body, raw} = {}) {
   if (!r.ok) {
     let m = r.statusText; try { m = (await r.json()).message || m; } catch {}
     if (r.status === 401) m = 'GitHub did not accept the token. It may have expired.';
-    if (r.status === 403 && /resource not accessible/i.test(m)) m = 'The token cannot write to this repository. Set Contents to Read and write.';
+    if (r.status === 403 && /not accessible/i.test(m)) m = PERM;
     const e = new Error(m); e.status = r.status; throw e;
   }
   return raw ? r.text() : r.json();
@@ -167,12 +168,12 @@ function postBlob(b64, onProgress) {
     const h = headers(); for (const k in h) x.setRequestHeader(k, h[k]);
     x.setRequestHeader('Content-Type', 'application/json');
     if (onProgress) x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
-    x.onload = () => { if (x.status === 201) return res(JSON.parse(x.responseText).sha); let m = 'GitHub refused the file (' + x.status + ')'; try { m = JSON.parse(x.responseText).message || m; } catch {} rej(new Error(m)); };
+    x.onload = () => { if (x.status === 201) return res(JSON.parse(x.responseText).sha); let m = 'GitHub refused the file (' + x.status + ')'; try { m = JSON.parse(x.responseText).message || m; } catch {} if (x.status === 401) m = 'GitHub did not accept the token. It may have expired.'; if (x.status === 403 && /not accessible/i.test(m)) m = PERM; const e = new Error(m); e.status = x.status; rej(e); };
     x.onerror = () => rej(new Error('Connection dropped during upload'));
     x.send('{"encoding":"base64","content":"' + b64 + '"}');
   });
 }
-async function retry(fn, n = 3) { for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, 1500 * i)); } } }
+async function retry(fn, n = 3) { for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= n || [401,403,404,422].includes(e.status)) throw e; await new Promise(r => setTimeout(r, 1500 * i)); } } }
 /* one commit: changed files + the new manifest */
 async function commit(tree, message, next) {
   const ref = await gh(repo() + '/git/ref/heads/' + cfg.branch);

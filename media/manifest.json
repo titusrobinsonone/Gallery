@@ -1,5 +1,18 @@
 {
  "title": "Gallery",
  "note": "",
- "items": []
+ "items": [
+  {
+   "id": "P1000460.jpeg",
+   "name": "P1000460.jpeg",
+   "file": "P1000460.jpeg",
+   "src": "media/full/P1000460.jpeg",
+   "thumb": "media/thumbs/P1000460.jpeg.jpg",
+   "type": "image",
+   "size": 3578047,
+   "w": 3448,
+   "h": 4592,
+   "added": "2026-11-27T02:19:26.614Z"
+  }
+ ]
 }
